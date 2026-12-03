@@ -10,22 +10,30 @@ body {
     color: #334156;
 }
 
-.header {
-    background-color: #fffffa;
-    border-bottom: 1px solid #e2e8f1;
-    padding: 16px 24px;
-    position: sticky;
-    top: 0;
-    z-index: 100;
-}
-
-.header-container {
-    max-width: 1100px;
-    margin: 0 auto;
+.site-header {
     display: flex;
     justify-content: center;
     align-items: center;
-    background-color: white;
+    padding: 24px 16px 20px;
+    margin-bottom: 8px;
+}
+
+.site-logo {
+    height: 64px;
+    max-width: 100%;
+    width: auto;
+    object-fit: contain;
+    display: block;
+}
+
+@media (max-width: 600px) {
+    .site-header {
+        padding: 18px 12px 14px;
+    }
+
+    .site-logo {
+        height: 52px;
+    }
 }
 
 .main-container {
