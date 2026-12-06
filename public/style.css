@@ -6,7 +6,9 @@
 }
 
 body {
-    background-color: #f8fafd;
+    background-color: #f8f2f2;
+    margin: 0;
+    font-family: sans-serif;
     color: #334156;
 }
 
@@ -19,10 +21,14 @@ body {
 }
 
 .site-logo {
+    width: 110px;
     height: 110px;
-    max-width: 240px;
-    width: auto;
+    border-radius: 50%;
     object-fit: contain;
+    background-color: #ffffff;
+    padding: 12px;
+    border: 1pz solid #e5e0d8;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
     display: block;
 }
 
