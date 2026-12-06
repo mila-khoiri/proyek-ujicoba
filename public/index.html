@@ -58,7 +58,6 @@
     <meta charset="UTF-8"/>
     <meta name="viewport" content="width=device-width", initial-scale="1.0"/>
     <title>RR Florist Bojonegoro</title>
-    <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="style.css"/>
     <script>
         tailwind.config = {
@@ -94,9 +93,19 @@
         }
     </script>
 </head>
-<body>
+<body class="bg-blush-50 text-gray-800 antialiased">
     <header class="site-header">
-        <img src="rrhitampng.png" alt="RR Florist" class="site-logo"/>
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex item-center justify-between h-16 md:h-20">
+
+                <div class="flex item-center gap-3">
+                    <div class="w-10 h-10 rounded-full bg-gradient-to-br from-blush-400 to-blush-600 flex items-center justify-center text-white font-display text-xl">
+                        <img src="rrhitampng.png" alt="RR Florist" class="site-logo"/>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
     </header>
 
     <main class="main-container">
