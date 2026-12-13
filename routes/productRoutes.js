@@ -62,12 +62,15 @@ router.delete('/:id', verifyToken, async (req, res) => {
 router.put('/:id', verifyToken, upload.single('image'), async (req, res) => {
     try {
         const {name, price, description} = req.body;
-        const updateData = {name, price, description};
+        const updateData = {};
         
-        if(req.file) {
+        if(name !== undefined) updateData.name = name;
+        if(price !== undefined) updateData.price = price;
+        if(description !== undefined) updateData.description = description;
+        if(req.file && req.file.path) {
             updateData.imageUrl = req.file.path;
         }
-
+        
         const updatedProduct = await Product.findByIdAndUpdate(
             req.params.id,
             updateData,
