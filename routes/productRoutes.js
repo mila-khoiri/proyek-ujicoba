@@ -165,7 +165,7 @@ router.put('/:id', verifyToken, upload.single('image'), async (req, res) => {
     }
 });
 
-route.use((err, req, res, next) => {
+router.use((err, req, res, next) => {
     if(err && err.code === 'LIMIT_FILE_SIZE') {
         return res.status(400).json({message: 'Ukuran gambar maksimal 5 MB'});
     }
