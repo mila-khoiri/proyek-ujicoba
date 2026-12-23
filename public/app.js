@@ -542,33 +542,115 @@ function compressImage(file, maxWidth, maxHeight, quality) {
         reader.onerror = (error) => reject(error);
     });
 }
+const API_BASE = '';
 
-document.addEventListener('DOMContentLoaded', () => {
-    const lockIcon = document.getElementById('lock-icon');
-    const loginContainer = document.getElementById('loginFormContainer');
+const lockIcon = document.getElementById('lock-icon');
+const loginFormContainer = document.getElementById('loginFormContainer');
+const loginForm = document.getElementById('loginForm');
+const registerBtn = document.getElementById('registerBtn');
 
-    if(loginContainer) {
-        loginContainer.style.display = 'none';
+function getAdminToken() {
+    return localStorage.getItem('adminToken');
+}
+
+function updateAdminUI() {
+    const isLoggedIn = Boolean(getAdminToken());
+    if(lockIcon) {
+        lockIcon.textContent = isLoggedIn ? '🔒' : '🔓';
+        lockIcon.title = isLoggedIn ? 'Admin aktif (klik untuk menu/logout)' : 'Admin Login';
     }
+    document.querySelectorAll('.admin-only').forEach((el) => {
+        el.classList.toggle('hidden', !isLoggedIn);
+    });
+}
 
-    if(lockIcon && loginContainer) {
-        lockIcon.addEventListener('click', (e) => {
-            e.stopPropagation();
-
-            if(loginContainer.style.display === 'none' || loginContainer.style.display === '') {
-                loginContainer.style.display = 'block';
-            } else {
-                loginContainer.style.display = 'none';
+if(lockIcon && loginFormContainer) {
+    lockIcon.addEventListener('click', () => {
+        if(getAdminToken()) {
+            const mauLogout = confirm('Anda sedang login sebagai admin. Logout sekarang?');
+            if(mauLogout) {
+                localStorage.removeItem('adminToken');
+                updateAdminUI();
             }
-        });
+            return;
+        }
+        loginFormContainer.classList.toggle('hidden');
+    });
+}
 
-        document.addEventListener('click', (e) => {
-            if(!loginContainer.contains(e.target) && e.target !== lockIcon) {
-                loginContainer.style.display = 'none';
+if(loginForm) {
+    loginForm.addEventListener('submit', async(e) => {
+        e.preventDefault();
+        const username = document.getElementById('authUsername')?.value.trim();
+        const password = document.getElementById('authPassword')?.value;
+
+        try {
+            const res = await fetch(`${API_BASE}/api/auth/login`, {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({username, password}),
+            });
+            const data = await res.json();
+
+            if(!res.ok) {
+                alert(data.message || 'Login gagal');
+                return;
             }
-        });
+
+            localStorage.setItem('adminToken', data.token);
+            loginForm.reset();
+            loginFormContainer?.classList.add('hidden');
+            updateAdminUI();
+        } catch(err) {
+            console.error(err);
+            alert('Gagal terhubung ke server');
+        }
+    });
+}
+
+if(registerBtn) {
+    registerBtn.addEventListener('click', async () => {
+        const username = document.getElementById('authUsername')?.value.trim();
+        const password = document.getElementById('authPassword')?.value;
+        const adminSecret = prompt('Masukkan kode pendaftaran admin (jika diaktifkan):') || '';
+
+        if(!username || !password) {
+            alert('Isi username dan password terlebih dahulu.');
+            return;
+        }
+
+        try {
+            const res = await fetch(`${API_BASE}/api/auth/register`, {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({username, password, adminSecret}),
+            });
+            const data = await res.json();
+            alert(data.message || (res.ok ? 'Registrasi berhasil' : 'Registrasi gagal'));
+        } catch(err) {
+            console.error(err);
+            alert('Gagal mendaftar');
+        }
+    });
+}
+
+document.addEventListener('DOMContentLoaded', updateAdminUI);
+
+async function adminFetch(url, options = {}) {
+    const token = getAdminToken();
+    const headers = {
+        ...(options.headers || {}),
+        ...(token ? {Authorization: `Bearer ${token}` } : {}),
+    };
+
+    const res = await fetch(url, {...options, headers});
+    if(res.status === 401) {
+        localStorage.removeItem('adminToken');
+        updateAdminUI();
+        alert('Sesi admin habis atau belum login. Silakan login ulang.');
     }
-});
+    return res;
+}
 
 function openImageModal(imageUrl) {
     const modal = document.getElementById('imageModal');
