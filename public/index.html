@@ -1,8 +1,6 @@
 <!DOCTYPE html>
 <html lang="id">
 
-
-
 <section id="adminProductForm" style="display: none; background: white; padding: 20px; border-radius: 12px; border: 1px solid #e2e801; margin-bottom: 24px;">
     <h3>➕ Tambah Produk Baru</h3>
     <form id="addProductForm" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin-top: 12px;">
@@ -71,7 +69,7 @@
 </head>
 <body class="text-gray-800 antialiased">
 
-    <div id="authSection" style="position: fixed; top: 18px; left: 18px; z-index: 100;">
+    <div id="authSection" class="hidden" style="position: fixed; top: 18px; left: 18px; z-index: 100;">
         <span id="lock-icon" title="Admin Login" class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-white/95 border border-stone-200 shadow-sm cursor-pointer text-base">🔐</span>
         <div id="loginFormContainer" class="hidden mt-2 p-4 bg-white border border-stone-200 rounded-xl shadow-lg w-64">
             <h3 class="text-sm font-semibold text-gray-800 mb-2.5">Login Admin</h3>
@@ -80,7 +78,7 @@
                 <input type="password" id="authPassword" placeholder="Password" required class="w-full px-3 py-1.5 text-sm border border-stone-200 rounded-lg"/>
                 <button type="submit" class="w-full py-1.5 text-sm font-medium text-white bg-blush-600 hover:bg-blush-700 rounded-lg">Login</button>
             </form>
-            <button type="button" id="registerBtn" class="w-full mt-1.5 py-1.5 text-sm font-medium text-white bg-slate-600 hover:bg-slate-700 rounded-lg">Register</button>
+            <button type="button" id="registerBtn" class="hidden w-full mt-1.5 py-1.5 text-sm font-medium text-white bg-slate-600 hover:bg-slate-700 rounded-lg">Register</button>
         </div>
         <div id="userInfoContainer" style="display: none; justify-content: space-between; align-items: center;">
             <p>Selamat datang, Admin! 👋</p>
