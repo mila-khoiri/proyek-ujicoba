@@ -194,7 +194,7 @@ function renderProducts(products) {
 
         return `
             <article class="border rounded-lg overflow-hidden bg-white">
-                <img src="${p.imageUrl}" alt="${p.name}" class="w-full h-48 object-cover" loading="lazy" />
+                <img src="${p.imageUrl}" alt="${p.name}" class="w-48 h-full object-cover" loading="lazy" />
                 <div class="p-3">
                     <p class="text-xs uppercase opacity-70">${p.category || 'umum'}</p>
                     <h3 class="font-semibold">${p.name}</h3>
