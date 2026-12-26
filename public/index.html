@@ -70,7 +70,7 @@
 <body class="text-gray-800 antialiased">
 
     <div id="authSection" style="position: fixed; top: 18px; left: 18px; z-index: 100;">
-        <span id="lock-icon" title="Admin Login" class=" toggle inline-flex items-center justify-center w-9 h-9 rounded-full bg-white/95 border border-stone-200 shadow-sm cursor-pointer text-base">🔐</span>
+        <span id="lock-icon" title="Admin Login" class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-white/95 border border-stone-200 shadow-sm cursor-pointer text-base">🔐</span>
         <div id="loginFormContainer" class="hidden mt-2 p-4 bg-white border border-stone-200 rounded-xl shadow-lg w-64">
             <h3 class="text-sm font-semibold text-gray-800 mb-2.5">Login Admin</h3>
             <form id="loginForm" class="space-y-2">
@@ -289,9 +289,9 @@
         </svg>
     </a>
     
-    <div id="editModal" class="modal" style="display: none;">
+    <div id="editProduct" class="modal" style="display: none;">
         <div class="modal-content">
-            <span class="close-btn" onclick="closeEditModal()">&times;</span>
+            <span class="close-btn" onclick="closeEditProduct()">&times;</span>
             <h2>Edit Produk / Foto</h2>
 
             <form id="editProductForm">
@@ -322,7 +322,7 @@
                 </div>
 
                 <button type="submit" class="btn-submit">Simpan Perubahan</button>
-                <button type="button" onclick="closeEditModal()" class="btn-cancel">Batal</button>
+                <button type="button" onclick="closeEditProduct()" class="btn-cancel">Batal</button>
             </form>
         </div>
     </div>

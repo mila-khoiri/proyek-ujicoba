@@ -1,6 +1,37 @@
+const API_BASE = '';
 let allProducts = [];
+let activeCategory = 'all';
+let editingProductId = null;
 let currentPage = 1;
 const itemsPerPage = 4;
+
+function getToken () {
+    return localStorage.getItem('adminToken');
+}
+
+function setToken(token) {
+    if(token) {
+        localStorage.setItem('adminToken', token);
+    } else {
+        localStorage.removeItem('adminToken');
+    }
+}
+
+async function adminFetch(url, options = {}) {
+    const token = getToken();
+    const headers = {
+        ...(options.headers || {}),
+        ...(token ? {Authorization: `Bearer ${token}`} : {}),
+    };
+
+    const res = await fetch(url, {...options, headers});
+    if(res.status === 401) {
+        setToken(null);
+        updateAdminUI();
+        alert('Sesi admin habis atau belum login. Silakan login ulang.');
+    }
+    return res;
+}
 
 function renderProductCards(productsToRender) {
     const productListContainer = document.getElementById('product-list');
@@ -34,7 +65,7 @@ function renderProductCards(productsToRender) {
         if(token && token !== "undefined" && token.trim() !== "") {
             productHtml += `
                 <div class="admin-actions" style="margin-top: 10px;">
-                    <button onclick="openEditModal('${product._id}', '${product.name}', ${product.price}, '${product.description}', '${product.imageUrl}')" style="margin-right: 5px;">Edit</button>
+                    <button onclick="openEditProduct('${product._id}', '${product.name}', ${product.price}, '${product.description}', '${product.imageUrl}')" style="margin-right: 5px;">Edit</button>
                     <button onclick="deleteProduct('${product._id}')" class="btn-delete" style="background-color: red; color: white;">Hapus</button>
                 </div>
             `;
@@ -114,6 +145,67 @@ async function loadProducts() {
         console.error('Error loading products:', error);
         productListContainer.innerHTML = '<p style="text-align: center; color: red;">Gagal memuat produk. Silakan coba lagi.</p>';
     }
+}
+
+async function fetchProducts() {
+    const searchInput = document.getElementById('searchInput');
+    const search = searchInput ? searchInput.value.trim() : '';
+
+    const params = new URLSearchParams();
+    if(activeCategory && activeCategory !== 'all') {
+        params.set('category', activeCategory);
+    }
+    if(search) {
+        params.set('search', search);
+    }
+
+    const query = params.toString() ? `?${params.toString()}` : '';
+    const res = await fetch(`${API_BASE}/api/products${query}`);
+    if(!res.ok) {
+        throw new Error('Gagal memuat katalog produk');
+    }
+
+    allProducts = await res.json();
+    renderProducts(allProducts);
+}
+
+function renderProducts(products) {
+    const grid = document.getElementById('product-list');
+    if(!grid) return;
+
+    const isAdmin = Boolean(getToken());
+
+    if(!products.length) {
+        grid.innerHTML = '<p class="col-span-full text-center py-8">Belum ada produk.</p>';
+        return;
+    }
+
+    grid.innerHTML = products
+    .map((p) => {
+        const formattedPrice = Number(p.price || 0).toLocaleString('id-ID');
+        const adminActions = isAdmin
+            ? `
+                <div class="mt-3 flex gap-2">
+                    <button type="button" onclick="openEditProduct('${p._id}')" class="px-3 py-1 border rounded text-sm">Edit</button>
+                    <button type="button" onclick="deleteProduct('${p._id}')" class="px-3 py-1 border rounded text-sm">Hapus</button>
+                </div>
+            `
+            : '';
+
+        return `
+            <article class="border rounded-lg overflow-hidden bg-white">
+                <img src="${p.imageUrl}" alt="${p.name}" class="w-full h-48 object-cover" loading="lazy" />
+                <div class="p-3">
+                    <p class="text-xs uppercase opacity-70">${p.category || 'umum'}</p>
+                    <h3 class="font-semibold">${p.name}</h3>
+                    <p class="text-sm mt-1">Rp ${formattedPrice}</p>
+                    <p class="text-xs mt-1 opacity-80">${p.description || ''}</p>
+                    ${adminActions}
+                </div>
+            </article>
+        `;
+    })
+    .join('');
 }
 
 document.addEventListener('DOMContentLoaded', () => {
@@ -289,30 +381,34 @@ document.getElementById('logoutBtn').addEventListener('click', () => {
 });
 
 async function deleteProduct(id) {
-    if(!confirm('Apakah kamu yakin ingin menghapus produk ini?')) return;
+    if(!confirm('Hapus produk ini dari katalog?')) return;
 
-    const token = localStorage.getItem('adminToken');
+    const res = await adminFetch(`${API_BASE}/api/products/${id}`, {
+        method: 'DELETE',
+    });
+    const data = await res.json();
+
+    if(!res.ok) {
+        alert(data.message || 'Gagal menghapus produk');
+        return;
+    }
+
+    await fetchProducts();
+}
+
+document.addEventListener('DOMContentLoaded', async() => {
+    updateAdminUI();
+    document.getElementById('productForm')?.addEventListener('submit', handleProductSubmit);
+    document.getElementById('searchInput')?.addEventListener('input', () => {
+        fetchProducts().catch(console.error);
+    });
 
     try {
-        const res = await fetch(`/api/products/${id}`, {
-            method: 'DELETE',
-            headers: {
-                'Authorization': `Bearer ${token}`
-            }
-        });
-
-        if(res.ok) {
-            alert('Produk berhasil dihapus!');
-            loadProducts();
-        } else {
-            const err = await res.json();
-            alert(`Gagal menghapus: ${err.message}`);
-        }
-    } catch(error) {
-        console.error('Error deleting product:', error);
-        alert('Terjadi kesalahan saat menghapus produk.');
+        await fetchProducts();
+    } catch(err) {
+        console.error(err);
     }
-}
+});
 
 async function editProduct(id, currentName, currentPrice, currentDescription) {
     const newName = prompt('Nama baru:', currentName) || currentName;
@@ -347,23 +443,74 @@ async function editProduct(id, currentName, currentPrice, currentDescription) {
     }
 }
 
-function openEditModal(id, name, price, description, imageUrl) {
-    document.getElementById('editProductId').value = id;
-    document.getElementById('editName').value = name;
-    document.getElementById('editPrice').value = price;
-    document.getElementById('editDescription').value = description;
+function openEditProduct(id) {
+    const product = allProducts.find((item) => item._id === id);
+    if (!product) return;
 
-    const editImagePreview = document.getElementById('editImagePreview');
-    if(editImagePreview && imageUrl) {
-        editImagePreview.src = imageUrl;
-        editImagePreview.style.display = 'block';
-    }
+    editingProductId = id;
+    const form = document.getElementById('productForm');
+    if (!form) return;
 
-    document.getElementById('editModal').style.display = 'block';
+    document.getElementById('productName').value = product.name || '';
+    document.getElementById('productPrice').value = product.price ?? '';
+    document.getElementById('productCategory').value = product.category || 'umum';
+    document.getElementById('productDescription').value = product.description || '';
+    document.getElementById('productImage').value = '';
+    document.getElementById('productModal')?.classList.remove('hidden');
 }
 
-function closeEditModal() {
-    document.getElementById('editModal').style.display = 'none';
+function resetProductForm() {
+    editingProductId = null;
+    document.getElementById('productForm')?.reset();
+    document.getElementById('productModal')?.classList.add('hidden');
+}
+
+async function handleProductSubmit(e) {
+    e.preventDefault();
+
+    const name = document.getElementById('productName')?.value.trim();
+    const price = document.getElementById('productPrice')?.value;
+    const category = document.getElementById('productCategory')?.value.trim() || 'umum';
+    const description = document.getElementById('productDescription')?.value.trim();
+    const fileInput = document.getElementById('productImage');
+    const file = fileInput && fileInput.files ? fileInput.files[0] : null;
+
+    if (!editingProductId && !file) {
+        alert('Pilih gambar produk terlebih dahulu.');
+        return;
+    }
+
+    const formData = new FormData();
+    formData.append('name', name);
+    formData.append('price', price);
+    formData.append('category', category);
+    formData.append('description', description);
+    if (file) {
+        formData.append('image', file);
+    }
+
+    const url = editingProductId
+        ? `${API_BASE}/api/products/${editingProductId}`
+        : `${API_BASE}/api/products`;
+    const method = editingProductId ? 'PUT' : 'POST';
+
+    const res = await adminFetch(url, {
+        method,
+        body: formData,
+    });
+
+    const data = await res.json();
+    if (!res.ok) {
+        alert(data.message || 'Gagal menyimpan produk');
+        return;
+    }
+
+    resetProductForm();
+    await fetchProducts();
+}
+
+function closeEditProduct() {
+    document.getElementById('editProduct').style.display = 'none';
     document.getElementById('editProductForm').reset();
 }
 
@@ -398,7 +545,7 @@ document.getElementById('editProductForm').addEventListener('submit', async(e) =
 
         if(res.ok) {
             alert('Produk berhasil diperbarui!');
-            closeEditModal();
+            closeEditProduct();
 
             const editImagePreview = document.getElementById('imagePreview');
             if(editImagePreview) {
@@ -542,7 +689,6 @@ function compressImage(file, maxWidth, maxHeight, quality) {
         reader.onerror = (error) => reject(error);
     });
 }
-const API_BASE = '';
 
 const lockIcon = document.getElementById('lock-icon');
 const loginFormContainer = document.getElementById('loginFormContainer');
@@ -635,22 +781,6 @@ if(registerBtn) {
 }
 
 document.addEventListener('DOMContentLoaded', updateAdminUI);
-
-async function adminFetch(url, options = {}) {
-    const token = getAdminToken();
-    const headers = {
-        ...(options.headers || {}),
-        ...(token ? {Authorization: `Bearer ${token}` } : {}),
-    };
-
-    const res = await fetch(url, {...options, headers});
-    if(res.status === 401) {
-        localStorage.removeItem('adminToken');
-        updateAdminUI();
-        alert('Sesi admin habis atau belum login. Silakan login ulang.');
-    }
-    return res;
-}
 
 function openImageModal(imageUrl) {
     const modal = document.getElementById('imageModal');
