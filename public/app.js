@@ -451,12 +451,12 @@ function openEditProduct(id) {
     const form = document.getElementById('productForm');
     if (!form) return;
 
-    document.getElementById('productName').value = product.name || '';
-    document.getElementById('productPrice').value = product.price ?? '';
-    document.getElementById('productCategory').value = product.category || 'umum';
-    document.getElementById('productDescription').value = product.description || '';
-    document.getElementById('productImage').value = '';
-    document.getElementById('productModal')?.classList.remove('hidden');
+    document.getElementById('editName').value = product.name || '';
+    document.getElementById('editPrice').value = product.price ?? '';
+    document.getElementById('editCategory').value = product.category || 'umum';
+    document.getElementById('editDescription').value = product.description || '';
+    document.getElementById('editImage').value = '';
+    document.getElementById('editProduct')?.classList.remove('hidden');
 }
 
 function resetProductForm() {
