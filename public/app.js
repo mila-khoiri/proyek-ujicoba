@@ -12,7 +12,7 @@ const registerBtn = document.getElementById('registerBtn');
 
 if(lockIcon && loginFormContainer) {
     lockIcon.addEventListener('click', () => {
-        if(getAdminToken()) {
+        if(getToken()) {
             const mauLogout = confirm('Anda sedang login sebagai admin. Logout sekarang?');
             if(mauLogout) {
                 localStorage.removeItem('adminToken');
