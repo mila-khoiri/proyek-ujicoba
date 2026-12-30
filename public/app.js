@@ -326,7 +326,7 @@ function renderProducts(productsToRender) {
         if(token && token !== "undefined" && token !== "") {
             productHtml += `
                 <div class="admin-actions" style="margin-top: 10px;">
-                    <button onclick="openEditProduct('${product._id}')" style="margin-right: 5px;">Edit</button>
+                    <button onclick="openEditProduct('${product._id}')" class="btn-edit" style="margin-right: 5px; background-color: yellow;">Edit</button>
                     <button onclick="deleteProduct('${product._id}')" class="btn-delete" style="background-color: red; color: white;">Hapus</button>
                 </div>
             `;
