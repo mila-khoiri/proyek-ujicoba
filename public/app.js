@@ -428,6 +428,7 @@ if(addProductForm) {
         const formData = new FormData();
         formData.append('name', name);
         formData.append('price', price);
+        formData.append('category', category);
         formData.append('description', description);
         formData.append('image', imageFile.files[0]);
 
@@ -547,35 +548,19 @@ document.getElementById('editProductForm').addEventListener('submit', async(e) =
         formData.append('image', imageFile);
     }
 
-    const token = await adminFetch(url, {
-        method,
-        body: formData,
-    });
-
     try {
-        const res = await fetch(`/api/products/${id}`, {
+        const res = await adminFetch(`/api/products/${id}`, {
             method: 'PUT',
-            headers: {
-                'Authorization': `Bearer ${token}`
-            },
             body: formData
         });
-
+        const data = await res.json();
         if(res.ok) {
-            alert('Produk berhasil diperbarui!');
-            closeEditProduct();
-
-            const editImagePreview = document.getElementById('imagePreview');
-            if(editImagePreview) {
-                editImagePreview.src = '';
-                editImagePreview.style.display = 'none';
-            }
-
-            await loadProducts();
-        } else {
-            const err = await res.json();
-            alert(`Gagal update: ${err.message || err.error}`);
+            alert(data.message || 'Gagal memperbarui produk');
+            return;
         }
+        alert('Produk berhasil diperbarui!');
+        closeEditProduct();
+        await loadProducts();
     } catch(error) {
         console.error('Error updating product:', error);
     }
@@ -589,12 +574,13 @@ function openEditProduct(id) {
     const form = document.getElementById('editProductForm');
     if (!form) return;
 
+    document.getElementById('editProductId').value = product._id;
     document.getElementById('editName').value = product.name || '';
     document.getElementById('editPrice').value = product.price ?? '';
     document.getElementById('editCategory').value = product.category || 'umum';
     document.getElementById('editDescription').value = product.description || '';
     document.getElementById('editImage').value = '';
-    document.getElementById('editProduct')?.classList.remove('hidden');
+    document.getElementById('editProduct').style.display = 'block';
 }
 
 function closeEditProduct() {
