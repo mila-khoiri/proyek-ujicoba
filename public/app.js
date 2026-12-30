@@ -323,7 +323,7 @@ function renderProducts(productsToRender) {
             <p>${product.description}</p>
         `;
 
-        if(token && token !== "undefined" && token.trim() !== "") {
+        if(token && token !== "undefined" && token !== "") {
             productHtml += `
                 <div class="admin-actions" style="margin-top: 10px;">
                     <button onclick="openEditProduct('${product._id}')" style="margin-right: 5px;">Edit</button>
