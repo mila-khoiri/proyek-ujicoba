@@ -317,19 +317,19 @@ function renderProducts(productsToRender) {
         const formattedPrice = Number(product.price || 0).toLocaleString('id-ID');
 
         let productHtml = `
+            <img src="${product.imageUrl}" alt="${product.name}" onclick="openImageModal('${product.imageUrl}')"/>
             <div class="card-body">
-                <img src="${product.imageUrl}" alt="${product.name}" onclick="openImageModal('${product.imageUrl}')"/>
                 <h3>${product.name}</h3>
                 <p>Rp ${formattedPrice}</p>
-                <p>${product.description}</p>
+                <p class="product-desc">${product.description}</p>
             </div>
         `;
 
         if(token && token !== "undefined" && token !== "") {
             productHtml += `
-                <div class="admin-actions" style="margin-top: 10px;">
-                    <button onclick="openEditProduct('${product._id}')" class="btn-edit" style="margin-right: 5px; background-color: yellow;">Edit</button>
-                    <button onclick="deleteProduct('${product._id}')" class="btn-delete">Hapus</button>
+                <div class="admin-actions">
+                    <button type="button" onclick="openEditProduct('${product._id}')" class="btn-edit">Edit</button>
+                    <button type="button" onclick="deleteProduct('${product._id}')" class="btn-delete">Hapus</button>
                 </div>
             `;
         }
