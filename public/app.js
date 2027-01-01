@@ -320,7 +320,7 @@ function renderProducts(productsToRender) {
             <img src="${product.imageUrl}" alt="${product.name}" onclick="openImageModal('${product.imageUrl}')"/>
             <div class="card-body">
                 <h3>${product.name}</h3>
-                <p>Rp ${formattedPrice}</p>
+                <p class="product-price">Rp ${formattedPrice}</p>
                 <p class="product-desc">${product.description}</p>
             </div>
         `;
