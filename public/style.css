@@ -99,6 +99,12 @@ body {
     line-height: 1.35;
 }
 
+.product-card .card-body .product-cat {
+    font-weight: 600;
+    color: #1f2937;
+    background: turquoise;
+}
+
 .product-card .card-body .product-price {
     font-weight: 600;
     color: #1f2937;

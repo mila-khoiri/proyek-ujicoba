@@ -319,6 +319,7 @@ function renderProducts(productsToRender) {
         let productHtml = `
             <img src="${product.imageUrl}" alt="${product.name}" onclick="openImageModal('${product.imageUrl}')"/>
             <div class="card-body">
+                <p class="product-cat">${product.category}</p>
                 <h3>${product.name}</h3>
                 <p class="product-price">Rp ${formattedPrice}</p>
                 <p class="product-desc">${product.description}</p>
