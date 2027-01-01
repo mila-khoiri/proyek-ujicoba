@@ -539,6 +539,7 @@ document.getElementById('editProductForm').addEventListener('submit', async(e) =
     const id = document.getElementById('editProductId').value;
     const name = document.getElementById('editName').value;
     const price = document.getElementById('editPrice').value;
+    const category= document.getElementById('editCategory').value;
     const description = document.getElementById('editDescription').value;
     const imageFile = document.getElementById('editImage').files[0];
 
