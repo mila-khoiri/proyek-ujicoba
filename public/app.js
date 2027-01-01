@@ -415,6 +415,7 @@ if(addProductForm) {
 
         const name = document.getElementById('name').value;
         const price = document.getElementById('price').value;
+        const category = document.getElementById('category').value;
         const description = document.getElementById('description').value;
         const imageFile = document.getElementById('image');
 
@@ -437,7 +438,7 @@ if(addProductForm) {
         try {
             const token = localStorage.getItem('adminToken');
 
-            const response = await fetch('/api/products', {
+            const response = await adminFetch('/api/products', {
                 method:'POST',
                 headers: {
                     'Authorization': `Bearer ${token}`
