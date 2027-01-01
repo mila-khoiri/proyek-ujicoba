@@ -544,6 +544,7 @@ document.getElementById('editProductForm').addEventListener('submit', async(e) =
     const formData = new FormData();
     formData.append('name', name);
     formData.append('price', price);
+    formData.append('category', category);
     formData.append('description', description);
 
     if(imageFile) {
@@ -551,7 +552,7 @@ document.getElementById('editProductForm').addEventListener('submit', async(e) =
     }
 
     try {
-        const res = await adminFetch(`/api/products/${id}`, {
+        const res = await adminFetch(`${API_BASE}/api/products/${id}`, {
             method: 'PUT',
             body: formData
         });
