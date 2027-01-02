@@ -17,7 +17,7 @@ router.get('/', async(req, res) => {
         const filter = {};
 
         if(category && category !== 'all') {
-            filter.category = category.trim().toUpperCase();
+            filter.category = category.trim().toLowerCase();
         }
 
         if(search && search.trim() !== '') {
@@ -79,7 +79,7 @@ router.post('/', verifyToken, upload.single('image'), async(req, res) => {
             name: name.trim(),
             price: numericPrice,
             description: description.trim(),
-            category: category && category.trim() ? category.trim().toUpperCase() : 'umum',
+            category: category && category.trim() ? category.trim().toLowerCase() : 'umum',
             imageUrl,
         });
 
@@ -141,7 +141,7 @@ router.put('/:id', verifyToken, upload.single('image'), async (req, res) => {
         }
 
         if(category !== undefined && String(category).trim() !== '') {
-            updateData.category = String(category).trim().toUpperCase();
+            updateData.category = String(category).trim().toLowerCase();
         }
 
         if(req.file && req.file.path) {

@@ -560,7 +560,7 @@ document.getElementById('editProductForm').addEventListener('submit', async(e) =
             body: formData
         });
         const data = await res.json();
-        if(res.ok) {
+        if(!res.ok) {
             alert(data.message || 'Gagal memperbarui produk');
             return;
         }
