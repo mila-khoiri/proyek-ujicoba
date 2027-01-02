@@ -555,7 +555,7 @@ document.getElementById('editProductForm').addEventListener('submit', async(e) =
     }
 
     try {
-        const res = await adminFetch(`${API_BASE}/api/products/${id}`, {
+        const res = await adminFetch(`/api/products/${id}`, {
             method: 'PUT',
             body: formData
         });
