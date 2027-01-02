@@ -6,7 +6,7 @@
     <form id="addProductForm" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin-top: 12px;">
         <div class="mb-3">
             <label for="name" class="form-label">Nama Produk</label>
-            <input type="text" id="name" class="form-control" required style="background-color: gray; border: #000;">
+            <input type="text" id="name" class="form-control" required style="background-color: #e5e5e5;">
         </div>        
 
         <div class="mb-3">
@@ -17,6 +17,7 @@
         <div class="mb-3">
             <label for="category">Kategori</label>
             <select id="category" required>
+                <option value="">Umum</option>
                 <option value="BUKET">Buket</option>
                 <option value="BUNGA MEJA">Bunga Meja</option>
                 <option value="BUNGA SUDUT">Bunga Sudut</option>
@@ -322,6 +323,7 @@
                 <div class="form-group">
                     <label for="editCategory">Kategori:</label>
                     <select id="editCategory" required>
+                        <option value="">Umum</option>
                         <option value="BUKET">Buket</option>
                         <option value="BUNGA MEJA">Bunga Meja</option>
                         <option value="BUNGA SUDUT">Bunga Sudut</option>
